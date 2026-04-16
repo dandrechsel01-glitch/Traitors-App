@@ -14,7 +14,7 @@ export default function VoteTally({ votes, alivePlayers, showVoters = true, titl
   // Build tally
   const tally: Record<string, { count: number; voters: string[] }> = {}
   votes.forEach(v => {
-    if (\!tally[v.targetName]) tally[v.targetName] = { count: 0, voters: [] }
+    if (!tally[v.targetName]) tally[v.targetName] = { count: 0, voters: [] }
     tally[v.targetName].count++
     tally[v.targetName].voters.push(v.voterName)
   })
@@ -22,12 +22,12 @@ export default function VoteTally({ votes, alivePlayers, showVoters = true, titl
   const sorted = Object.entries(tally).sort((a, b) => b[1].count - a[1].count)
   const maxVotes = sorted[0]?.[1].count || 1
   const hasVoted = new Set(votes.map(v => v.voterName))
-  const notVoted = alivePlayers.filter(p => \!hasVoted.has(p))
+  const notVoted = alivePlayers.filter(p => !hasVoted.has(p))
 
   return (
     <div className="council-card p-5">
       <h3 className="font-serif text-lg text-[#c9a84c] mb-4">{title}</h3>
-      <p className="text-xs text-[#5a6272] uppercase tracking-widest mb-4">{votes.length} vote{votes.length \!== 1 ? 's' : ''} cast</p>
+      <p className="text-xs text-[#5a6272] uppercase tracking-widest mb-4">{votes.length} vote{votes.length !== 1 ? 's' : ''} cast</p>
 
       {sorted.length === 0 && (
         <p className="text-[#5a6272] text-sm italic text-center py-4">No votes yet</p>

@@ -43,7 +43,7 @@ function PasswordGate({ gameCode, onAuth }: { gameCode: string; onAuth: () => vo
           <input type="password" className="council-input" placeholder="Moderator password"
             value={pw} onChange={e => setPw(e.target.value)} autoFocus />
           {error && <p className="text-[#f87171] text-sm">{error}</p>}
-          <button type="submit" className="btn-gold w-full" disabled={loading || \!pw}>
+          <button type="submit" className="btn-gold w-full" disabled={loading || !pw}>
             {loading ? 'Checking…' : 'Enter Dashboard'}
           </button>
         </form>
@@ -102,7 +102,7 @@ export default function GMDashboard() {
   const loadData = useCallback(async () => {
     try {
       const gameRes = await fetch(`/api/games/${gameCode}`)
-      if (\!gameRes.ok) return
+      if (!gameRes.ok) return
       const gameData: Game = await gameRes.json()
       setGame(gameData)
       setSkipMurder(gameData.skip_murder)
@@ -141,7 +141,7 @@ export default function GMDashboard() {
 
   // Realtime
   useEffect(() => {
-    if (\!game?.id || \!authed) return
+    if (!game?.id || !authed) return
     const channel = supabase
       .channel(`gm_${game.id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'games', filter: `id=eq.${game.id}` },
@@ -188,7 +188,7 @@ export default function GMDashboard() {
       await fetch('/api/announcements', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gameId: game\!.id, round: game\!.round_number, content: reviveAnnouncement }),
+        body: JSON.stringify({ gameId: game!.id, round: game!.round_number, content: reviveAnnouncement }),
       })
     }
     setShowReviveForm(null); setReviveAnnouncement('')
@@ -205,7 +205,7 @@ export default function GMDashboard() {
   }
 
   const randomiseTraitors = async () => {
-    if (\!game) return
+    if (!game) return
     const alive = players.filter(p => p.is_alive)
     const shuffled = [...alive].sort(() => Math.random() - 0.5)
     const traitors = shuffled.slice(0, traitorCount).map(p => p.id)
@@ -231,7 +231,7 @@ export default function GMDashboard() {
   }
 
   const advancePhase = async () => {
-    if (\!game) return
+    if (!game) return
     setAdvancing(true)
     try {
       const body: any = {
@@ -273,7 +273,7 @@ export default function GMDashboard() {
   }
 
   const postAnnouncement = async () => {
-    if (\!annText.trim() || \!game) return
+    if (!annText.trim() || !game) return
     setPostingAnn(true)
     await fetch('/api/announcements', {
       method: 'POST',
@@ -303,13 +303,13 @@ export default function GMDashboard() {
   }
 
   // ─── Guard ─────────────────────────────────────────────────────────────────
-  if (\!authed) return <PasswordGate gameCode={gameCode} onAuth={() => setAuthed(true)} />
+  if (!authed) return <PasswordGate gameCode={gameCode} onAuth={() => setAuthed(true)} />
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center">
       <p className="font-serif text-2xl text-[#c9a84c] animate-gold-glow">Loading dashboard…</p>
     </div>
   )
-  if (\!game) return (
+  if (!game) return (
     <div className="min-h-screen flex items-center justify-center text-center">
       <p className="text-[#f87171] font-serif text-2xl">Game not found.</p>
     </div>
@@ -317,7 +317,7 @@ export default function GMDashboard() {
 
   // ─── Computed ──────────────────────────────────────────────────────────────
   const alivePlayers = players.filter(p => p.is_alive)
-  const deadPlayers = players.filter(p => \!p.is_alive)
+  const deadPlayers = players.filter(p => !p.is_alive)
   const traitorPlayers = players.filter(p => p.role === 'traitor')
   const schedule = getWeeklySchedule()
 
@@ -372,7 +372,7 @@ export default function GMDashboard() {
         <div className="council-card p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-widest text-[#5a6272] mb-1">Player Join Link</p>
-            <p className="font-mono text-[#c9a84c] text-lg">{typeof window \!== 'undefined' ? `${window.location.origin}/join/${game.code}` : `/join/${game.code}`}</p>
+            <p className="font-mono text-[#c9a84c] text-lg">{typeof window !== 'undefined' ? `${window.location.origin}/join/${game.code}` : `/join/${game.code}`}</p>
           </div>
           <button
             onClick={() => navigator.clipboard.writeText(`${window.location.origin}/join/${game.code}`)}
@@ -428,12 +428,12 @@ export default function GMDashboard() {
               </div>
 
               {/* Night → Day: murder announcement */}
-              {game.phase === 'night' && \!skipMurder && (
+              {game.phase === 'night' && !skipMurder && (
                 <div className="space-y-3 pt-2 border-t border-[#2a2a3a]">
                   <p className="text-xs uppercase tracking-widest text-[#5a6272]">Murder Details (for Day announcement)</p>
                   <select className="council-input" value={selectedMurderedId} onChange={e => setSelectedMurderedId(e.target.value)}>
                     <option value="">— Select murdered player (optional) —</option>
-                    {alivePlayers.filter(p => p.role \!== 'traitor').map(p => (
+                    {alivePlayers.filter(p => p.role !== 'traitor').map(p => (
                       <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
                   </select>
@@ -444,7 +444,7 @@ export default function GMDashboard() {
               )}
 
               {/* Vote → Night: confirm banishment */}
-              {game.phase === 'vote' && \!skipBanishment && (
+              {game.phase === 'vote' && !skipBanishment && (
                 <div className="space-y-3 pt-2 border-t border-[#2a2a3a]">
                   <p className="text-xs uppercase tracking-widest text-[#5a6272]">Confirm Banishment</p>
                   {topBanished && (
@@ -481,7 +481,7 @@ export default function GMDashboard() {
               </div>
 
               {/* Advance phase */}
-              {game.phase \!== 'ended' && (
+              {game.phase !== 'ended' && (
                 <button onClick={advancePhase} disabled={advancing}
                   className="btn-gold w-full py-3 text-base">
                   {advancing ? 'Advancing…' : nextPhaseLabel[game.phase]}
@@ -541,7 +541,7 @@ export default function GMDashboard() {
                   const murdTarget = myMurderVote ? players.find(pl => pl.id === myMurderVote.target_id)?.name : null
 
                   return (
-                    <tr key={p.id} className={`hover:bg-[#1a1a24]/50 transition-colors ${\!p.is_alive ? 'opacity-60' : ''}`}>
+                    <tr key={p.id} className={`hover:bg-[#1a1a24]/50 transition-colors ${!p.is_alive ? 'opacity-60' : ''}`}>
                       <td className="px-4 py-3">
                         <span className="text-[#c8d0dc] font-medium">{p.name}</span>
                         {p.special_role && (
@@ -575,7 +575,7 @@ export default function GMDashboard() {
                           </div>
                         )}
                         {/* Special role (if game has special roles) */}
-                        {game.special_roles_enabled && p.role \!== 'traitor' && (
+                        {game.special_roles_enabled && p.role !== 'traitor' && (
                           <select
                             className="text-xs bg-[#13131a] border border-[#2a2a3a] rounded px-1 py-0.5 text-[#5a6272] mt-1 block"
                             value={p.special_role ?? ''}
@@ -654,7 +654,7 @@ export default function GMDashboard() {
               <textarea className="council-input resize-none" rows={4}
                 placeholder="Write an announcement for all players…"
                 value={annText} onChange={e => setAnnText(e.target.value)} />
-              <button onClick={postAnnouncement} disabled={\!annText.trim() || postingAnn} className="btn-primary w-full">
+              <button onClick={postAnnouncement} disabled={!annText.trim() || postingAnn} className="btn-primary w-full">
                 {postingAnn ? 'Posting…' : 'Post to All Players'}
               </button>
             </div>
@@ -674,9 +674,9 @@ export default function GMDashboard() {
           {/* ── CONFESSIONALS ── */}
           <section>
             <h2 className="font-serif text-xl text-[#c9a84c] mb-4">
-              Confessionals {confessionals.filter(c => \!c.gm_response).length > 0 && (
+              Confessionals {confessionals.filter(c => !c.gm_response).length > 0 && (
                 <span className="ml-2 text-sm bg-[#8b1a1a] text-white px-2 py-0.5 rounded-full">
-                  {confessionals.filter(c => \!c.gm_response).length} new
+                  {confessionals.filter(c => !c.gm_response).length} new
                 </span>
               )}
             </h2>

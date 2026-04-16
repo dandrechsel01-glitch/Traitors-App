@@ -18,7 +18,7 @@ export default function CreatePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
-    if (form.password \!== form.confirmPassword) {
+    if (form.password !== form.confirmPassword) {
       setError('Passwords do not match.')
       return
     }
@@ -39,7 +39,7 @@ export default function CreatePage() {
         }),
       })
       const data = await res.json()
-      if (\!res.ok) throw new Error(data.error || 'Failed to create game')
+      if (!res.ok) throw new Error(data.error || 'Failed to create game')
       // Store moderator password locally
       localStorage.setItem(`gm_password_${data.code}`, form.password)
       router.push(`/gm/${data.code}`)

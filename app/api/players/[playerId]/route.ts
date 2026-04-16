@@ -5,7 +5,7 @@ export async function GET(req: NextRequest, { params }: { params: { playerId: st
   const { data, error } = await supabaseAdmin
     .from('players').select('*').eq('id', params.playerId).maybeSingle()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  if (\!data) return NextResponse.json({ error: 'Player not found' }, { status: 404 })
+  if (!data) return NextResponse.json({ error: 'Player not found' }, { status: 404 })
   return NextResponse.json(data)
 }
 

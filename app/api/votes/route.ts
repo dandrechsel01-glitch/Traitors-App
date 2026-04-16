@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const { gameId, round, voterId, targetId, voteType, isPublic } = await req.json()
-    if (\!gameId || \!voterId || \!targetId || \!voteType) {
+    if (!gameId || !voterId || !targetId || !voteType) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
     // Upsert: one vote per voter per round per type
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
         voter_id: voterId,
         target_id: targetId,
         vote_type: voteType,
-        is_public: isPublic \!== false,
+        is_public: isPublic !== false,
       }, { onConflict: 'game_id,round,voter_id,vote_type' })
       .select().single()
     if (error) throw error

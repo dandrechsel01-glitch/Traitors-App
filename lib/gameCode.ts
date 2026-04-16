@@ -16,7 +16,7 @@ export async function generateUniqueCode(supabase: any): Promise<string> {
       .select('id')
       .eq('code', code)
       .maybeSingle()
-    if (\!data) return code
+    if (!data) return code
     attempts++
   }
   throw new Error('Could not generate unique game code')

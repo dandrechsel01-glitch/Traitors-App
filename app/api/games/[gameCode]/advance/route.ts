@@ -9,7 +9,7 @@ export async function POST(req: NextRequest, { params }: { params: { gameCode: s
     // Get game
     const { data: game, error: gameError } = await supabaseAdmin
       .from('games').select('*').eq('code', params.gameCode.toUpperCase()).maybeSingle()
-    if (gameError || \!game) return NextResponse.json({ error: 'Game not found' }, { status: 404 })
+    if (gameError || !game) return NextResponse.json({ error: 'Game not found' }, { status: 404 })
 
     const phaseOrder = ['lobby', 'night', 'day', 'vote']
     const currentIdx = phaseOrder.indexOf(game.phase)
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest, { params }: { params: { gameCode: s
     } else if (game.phase === 'night') {
       nextPhase = 'day'
       // Mark murdered player as dead
-      if (murderedPlayerId && \!skipMurder) {
+      if (murderedPlayerId && !skipMurder) {
         await supabaseAdmin.from('players').update({ is_alive: false }).eq('id', murderedPlayerId)
       }
       // Create round record
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest, { params }: { params: { gameCode: s
       nextPhase = 'vote'
     } else if (game.phase === 'vote') {
       // Record banishment
-      if (banishedPlayerId && \!skipBanishment) {
+      if (banishedPlayerId && !skipBanishment) {
         await supabaseAdmin.from('players').update({ is_alive: false, role: 'banished' }).eq('id', banishedPlayerId)
       }
       await supabaseAdmin.from('rounds').update({

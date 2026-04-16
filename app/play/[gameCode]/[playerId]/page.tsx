@@ -40,15 +40,15 @@ export default function PlayPage() {
         fetch(`/api/games/${gameCode}`),
         fetch(`/api/players/${playerId}`),
       ])
-      if (\!gameRes.ok) throw new Error('Game not found')
-      if (\!playerRes.ok) throw new Error('Player not found')
+      if (!gameRes.ok) throw new Error('Game not found')
+      if (!playerRes.ok) throw new Error('Player not found')
       const gameData: Game = await gameRes.json()
       const playerData: Player = await playerRes.json()
 
       // Detect role change mid-game
       if (
-        prevRoleRef.current \!== null &&
-        prevRoleRef.current \!== playerData.role &&
+        prevRoleRef.current !== null &&
+        prevRoleRef.current !== playerData.role &&
         playerData.role_assigned
       ) {
         setRoleChangeNotif(playerData.role)
@@ -57,7 +57,7 @@ export default function PlayPage() {
 
       // Detect initial role assignment (lobby -> roles assigned)
       const seenKey = `role_seen_${playerId}`
-      if (playerData.role_assigned && \!prevRoleAssignedRef.current && \!localStorage.getItem(seenKey)) {
+      if (playerData.role_assigned && !prevRoleAssignedRef.current && !localStorage.getItem(seenKey)) {
         setShowRoleReveal(true)
       }
       prevRoleAssignedRef.current = playerData.role_assigned
@@ -103,7 +103,7 @@ export default function PlayPage() {
 
   // Supabase Realtime
   useEffect(() => {
-    if (\!game?.id) return
+    if (!game?.id) return
     const channel = supabase
       .channel(`play_${game.id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'games', filter: `id=eq.${game.id}` },
@@ -113,7 +113,7 @@ export default function PlayPage() {
           const updated = payload.new as Player
           if (updated.id === playerId) {
             // Check for role change
-            if (prevRoleRef.current && prevRoleRef.current \!== updated.role) {
+            if (prevRoleRef.current && prevRoleRef.current !== updated.role) {
               setRoleChangeNotif(updated.role)
               localStorage.removeItem(`role_seen_${playerId}`)
             }
@@ -137,7 +137,7 @@ export default function PlayPage() {
   }
 
   const submitBanishVote = async () => {
-    if (\!selectedTarget || \!game || \!player || hasVoted) return
+    if (!selectedTarget || !game || !player || hasVoted) return
     setSubmittingVote(true); setVoteError('')
     try {
       const res = await fetch('/api/votes', {
@@ -145,14 +145,14 @@ export default function PlayPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gameId: game.id, round: game.round_number, voterId: playerId, targetId: selectedTarget, voteType: 'banishment', isPublic: true }),
       })
-      if (\!res.ok) throw new Error('Vote failed')
+      if (!res.ok) throw new Error('Vote failed')
       setHasVoted(true)
     } catch (err: any) { setVoteError(err.message) }
     setSubmittingVote(false)
   }
 
   const submitMurderVote = async (targetId: string) => {
-    if (\!game || \!player || hasMurderVoted) return
+    if (!game || !player || hasMurderVoted) return
     setSubmittingVote(true); setVoteError('')
     try {
       const res = await fetch('/api/votes', {
@@ -160,14 +160,14 @@ export default function PlayPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gameId: game.id, round: game.round_number, voterId: playerId, targetId, voteType: 'murder', isPublic: false }),
       })
-      if (\!res.ok) throw new Error('Vote failed')
+      if (!res.ok) throw new Error('Vote failed')
       setHasMurderVoted(true)
     } catch (err: any) { setVoteError(err.message) }
     setSubmittingVote(false)
   }
 
   const submitConfessional = async () => {
-    if (\!confessionalText.trim() || \!game) return
+    if (!confessionalText.trim() || !game) return
     await fetch('/api/confessionals', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -183,7 +183,7 @@ export default function PlayPage() {
     </div>
   )
 
-  if (error || \!game || \!player) return (
+  if (error || !game || !player) return (
     <div className="min-h-screen flex items-center justify-center px-6 text-center">
       <div>
         <p className="font-serif text-3xl text-[#c0392b] mb-3">Something went wrong</p>
@@ -194,10 +194,10 @@ export default function PlayPage() {
   )
 
   const isTraitor = player.role === 'traitor'
-  const isBanished = \!player.is_alive
+  const isBanished = !player.is_alive
   const traitorPlayers = allPlayers.filter(p => p.role === 'traitor')
   const alivePlayers = allPlayers.filter(p => p.is_alive)
-  const aliveFaithfuls = allPlayers.filter(p => p.role \!== 'traitor' && p.is_alive)
+  const aliveFaithfuls = allPlayers.filter(p => p.role !== 'traitor' && p.is_alive)
 
   const banishVoteDisplay = banishVotes.map(v => ({
     voterName: allPlayers.find(p => p.id === v.voter_id)?.name ?? '?',
@@ -218,7 +218,7 @@ export default function PlayPage() {
         <RoleReveal
           role={player.role as 'faithful' | 'traitor'}
           playerName={player.name}
-          traitorNames={isTraitor ? traitorPlayers.filter(t => t.id \!== playerId).map(t => t.name) : undefined}
+          traitorNames={isTraitor ? traitorPlayers.filter(t => t.id !== playerId).map(t => t.name) : undefined}
           specialRole={player.special_role}
           onDismiss={dismissRoleReveal}
         />
@@ -281,7 +281,7 @@ export default function PlayPage() {
               <CountdownTimer targetDate={getNextDeadline('night')} label="Day phase begins in" />
             </div>
 
-            {\!isBanished && isTraitor && (
+            {!isBanished && isTraitor && (
               <div className="space-y-4">
                 <div className="council-card p-5">
                   <h3 className="font-serif text-lg text-[#c0392b] mb-1">Choose Your Victim</h3>
@@ -315,7 +315,7 @@ export default function PlayPage() {
               </div>
             )}
 
-            {\!isBanished && \!isTraitor && (
+            {!isBanished && !isTraitor && (
               <div className="council-card p-10 text-center">
                 <div className="text-5xl mb-4">😴</div>
                 <p className="font-serif text-xl text-[#9aa3b2]">The village sleeps…</p>
@@ -359,7 +359,7 @@ export default function PlayPage() {
               <div className="council-card p-8 text-center">
                 <p className="font-serif text-xl text-[#9aa3b2]">The Council has decided no one will be banished this week.</p>
               </div>
-            ) : \!isBanished && (
+            ) : !isBanished && (
               hasVoted ? (
                 <div className="council-card p-5 text-center">
                   <p className="text-[#c9a84c] font-serif text-xl mb-1">Your vote has been cast</p>
@@ -372,7 +372,7 @@ export default function PlayPage() {
                   <h3 className="font-serif text-lg text-[#c8d0dc] mb-1">Who should the Council banish?</h3>
                   <p className="text-[#5a6272] text-sm mb-4">Your vote is public — all players will see your choice.</p>
                   <div className="space-y-2 mb-4">
-                    {alivePlayers.filter(p => p.id \!== playerId).map(p => (
+                    {alivePlayers.filter(p => p.id !== playerId).map(p => (
                       <button key={p.id} onClick={() => setSelectedTarget(p.id)}
                         className={`w-full text-left p-4 rounded-lg border transition-all font-medium ${selectedTarget === p.id ? 'border-[#c0392b] bg-[#3a1a1a]/40 text-[#f87171]' : 'border-[#2a2a3a] text-[#c8d0dc] hover:border-[#c0392b]/50'}`}>
                         {p.name}
@@ -380,7 +380,7 @@ export default function PlayPage() {
                     ))}
                   </div>
                   {voteError && <p className="text-[#f87171] text-sm mb-3">{voteError}</p>}
-                  <button onClick={submitBanishVote} disabled={\!selectedTarget || submittingVote} className="btn-primary w-full">
+                  <button onClick={submitBanishVote} disabled={!selectedTarget || submittingVote} className="btn-primary w-full">
                     {submittingVote ? 'Casting vote…' : 'Cast Vote — this cannot be undone'}
                   </button>
                 </div>
@@ -412,7 +412,7 @@ export default function PlayPage() {
                     <span className="text-[#c8d0dc]">{p.name}{p.id === playerId ? ' (you)' : ''}</span>
                     <div className="flex items-center gap-2">
                       <span className={p.role === 'traitor' ? 'role-badge-traitor' : 'role-badge-faithful'}>{p.role}</span>
-                      {\!p.is_alive && <span className="text-[#5a6272] text-xs">Eliminated</span>}
+                      {!p.is_alive && <span className="text-[#5a6272] text-xs">Eliminated</span>}
                     </div>
                   </div>
                 ))}
@@ -422,7 +422,7 @@ export default function PlayPage() {
         )}
 
         {/* ======== ANNOUNCEMENTS HISTORY ======== */}
-        {announcements.length > 0 && \!['lobby', 'ended'].includes(game.phase) && (
+        {announcements.length > 0 && !['lobby', 'ended'].includes(game.phase) && (
           <div className="pt-4">
             <div className="divider-gold" />
             <p className="text-xs uppercase tracking-widest text-[#5a6272] mb-3">Past Announcements</p>
@@ -438,9 +438,9 @@ export default function PlayPage() {
         )}
 
         {/* ======== CONFESSIONAL ======== */}
-        {\!['lobby', 'ended'].includes(game.phase) && \!isBanished && (
+        {!['lobby', 'ended'].includes(game.phase) && !isBanished && (
           <div className="pt-2">
-            <button onClick={() => setShowConfessional(v => \!v)} className="btn-ghost w-full text-sm">
+            <button onClick={() => setShowConfessional(v => !v)} className="btn-ghost w-full text-sm">
               {showConfessional ? '✕ Close Confessional' : '🕯️ Send a Confessional to the Moderator'}
             </button>
             {showConfessional && (
@@ -452,7 +452,7 @@ export default function PlayPage() {
                   <>
                     <textarea className="council-input mb-3 resize-none" rows={3} placeholder="Speak your truth…"
                       value={confessionalText} onChange={e => setConfessionalText(e.target.value)} />
-                    <button onClick={submitConfessional} disabled={\!confessionalText.trim()} className="btn-ghost w-full text-sm">
+                    <button onClick={submitConfessional} disabled={!confessionalText.trim()} className="btn-ghost w-full text-sm">
                       Send Confessional
                     </button>
                   </>

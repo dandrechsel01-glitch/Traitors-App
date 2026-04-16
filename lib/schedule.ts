@@ -68,10 +68,10 @@ export function getWeeklySchedule(referenceDate: Date = new Date()): PhaseDeadli
 export function getNextDeadline(phase: string, referenceDate: Date = new Date()): Date {
   const schedule = getWeeklySchedule(referenceDate)
   if (phase === 'night') {
-    return schedule.find(d => d.phase === 'day')\!.deadline
+    return schedule.find(d => d.phase === 'day')!.deadline
   }
   if (phase === 'day' || phase === 'vote') {
-    return schedule.find(d => d.phase === 'vote_close')\!.deadline
+    return schedule.find(d => d.phase === 'vote_close')!.deadline
   }
   // Default: next Monday
   const nextMonday = new Date(referenceDate)

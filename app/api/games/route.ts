@@ -5,7 +5,7 @@ import { generateUniqueCode } from '@/lib/gameCode'
 export async function POST(req: NextRequest) {
   try {
     const { name, createdBy, password, specialRolesEnabled } = await req.json()
-    if (\!name || \!createdBy || \!password) {
+    if (!name || !createdBy || !password) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
     const code = await generateUniqueCode(supabaseAdmin)

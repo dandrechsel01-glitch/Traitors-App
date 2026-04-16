@@ -38,7 +38,7 @@ export default function JoinGamePage() {
 
   const handleJoin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (\!name.trim()) return
+    if (!name.trim()) return
     setJoining(true); setError('')
     try {
       const res = await fetch(`/api/games/${gameCode}/players`, {
@@ -47,7 +47,7 @@ export default function JoinGamePage() {
         body: JSON.stringify({ name: name.trim() }),
       })
       const data = await res.json()
-      if (\!res.ok) throw new Error(data.error || 'Failed to join')
+      if (!res.ok) throw new Error(data.error || 'Failed to join')
       localStorage.setItem(`player_${gameCode}`, data.id)
       router.push(`/play/${gameCode}/${data.id}`)
     } catch (err: any) {
@@ -78,7 +78,7 @@ export default function JoinGamePage() {
             <div className="text-center mb-8">
               <p className="text-[#5a6272] text-xs uppercase tracking-widest mb-2">You have been invited to</p>
               <h1 className="font-serif text-4xl text-[#c9a84c] mb-1">{gameName}</h1>
-              <p className="text-[#5a6272] text-sm">{playerCount} player{playerCount \!== 1 ? 's' : ''} already joined</p>
+              <p className="text-[#5a6272] text-sm">{playerCount} player{playerCount !== 1 ? 's' : ''} already joined</p>
             </div>
             <form onSubmit={handleJoin} className="space-y-4">
               <div>
@@ -87,7 +87,7 @@ export default function JoinGamePage() {
                   value={name} onChange={e => setName(e.target.value)} required maxLength={30} />
               </div>
               {error && <p className="text-[#f87171] text-sm">{error}</p>}
-              <button type="submit" className="btn-gold w-full py-4 text-lg" disabled={joining || \!name.trim()}>
+              <button type="submit" className="btn-gold w-full py-4 text-lg" disabled={joining || !name.trim()}>
                 {joining ? 'Joining…' : 'Take Your Seat'}
               </button>
             </form>

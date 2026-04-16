@@ -108,7 +108,7 @@ export default function RoleReveal({ role, playerName, traitorNames, specialRole
         <div className={`transition-opacity duration-500 ${showDismiss ? 'opacity-100' : 'opacity-0'}`}>
           <button
             onClick={onDismiss}
-            disabled={\!showDismiss}
+            disabled={!showDismiss}
             className="btn-gold w-full"
           >
             I understand my role
