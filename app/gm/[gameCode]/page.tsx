@@ -566,7 +566,7 @@ export default function GMDashboard() {
                             {/* Mid-game role change */}
                             <select
                               className="text-xs bg-[#13131a] border border-[#2a2a3a] rounded px-1 py-0.5 text-[#5a6272] ml-1"
-                              value={p.role === 'banished' ? 'faithful' : p.role}
+                              value={!p.is_alive ? 'faithful' : p.role}
                               onChange={e => changeRole(p.id, e.target.value as 'faithful' | 'traitor')}
                             >
                               <option value="faithful">→ Faithful</option>
